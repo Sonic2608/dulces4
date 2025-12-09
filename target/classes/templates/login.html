@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Dulcería</title>
+
+    <!-- Fuente bonita -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffd6e8, #d4f1f4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: #ffffff;
+            border-radius: 25px;
+            padding: 40px;
+            width: 340px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            text-align: center;
+            position: relative;
+        }
+
+        .login-container::before {
+            content: "🍭";
+            font-size: 50px;
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border-radius: 50%;
+            padding: 5px 15px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #ff6f91;
+            font-weight: 600;
+        }
+
+        p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #ff9aa2;
+            box-shadow: 0 0 5px rgba(255,154,162,0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(to right, #ff9aa2, #ffb7b2);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: linear-gradient(to right, #ff7a89, #ff9aa2);
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .footer span {
+            color: #ff6f91;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+	<div class="login-container">
+	    <h2>Dulcería Sweet 🍭</h2>
+	    <p>Inicia sesión para endulzar tu día</p>
+
+	    <form id="loginForm">
+	        <input type="text" name="nombre" id="usuario" placeholder="Usuario" required>
+	        
+	        <input type="password" name="contrasena" id="contrasena" placeholder="Contraseña" required>
+	        
+	        <button type="submit">Entrar</button>
+	    </form>
+
+	    <p id="mensaje" style="margin-top: 15px; font-weight: 600;"></p>
+
+	    <div class="footer">
+	        <span>Venta de Dulces</span> • Sistema de Acceso
+	    </div>
+	</div>
+
+	<script>
+	    document.getElementById('loginForm').addEventListener('submit', function(event) {
+	        event.preventDefault(); 
+	        
+	        const nombreUsuario = document.getElementById('usuario').value;
+	        const contrasena = document.getElementById('contrasena').value;
+	        const mensajeDiv = document.getElementById('mensaje');
+	        mensajeDiv.textContent = ''; 
+	        
+	        const credenciales = {
+	            nombre: nombreUsuario,
+	            contrasena: contrasena
+	        };
+	        
+	        // Realizar la solicitud POST a su backend
+	        fetch('http://localhost:8080/dulces/usuarios/login', {
+	            method: 'POST',
+	            headers: {
+	                'Content-Type': 'application/json' 
+	            },
+	            body: JSON.stringify(credenciales) 
+	        })
+	        .then(response => {
+	            if (!response.ok) {
+	                // Maneja respuestas con status como 401 Unauthorized
+	                return response.json().then(errorData => {
+	                    throw new Error(errorData.mensaje || 'Error desconocido de la API.');
+	                });
+	            }
+	            return response.json(); 
+	        })
+	        .then(data => {
+	            // Muestra el mensaje
+	            mensajeDiv.textContent = data.mensaje; 
+	            
+	            // >>>>>>>>>>>>>>>>> CÓDIGO CLAVE DE REDIRECCIÓN AÑADIDO <<<<<<<<<<<<<<<<<
+	            if (data.mensaje.includes("exitoso") && data.redirect) {
+	                mensajeDiv.style.color = '#38a169'; // Verde
+	                
+	                // Ejecuta la redirección usando la URL que el servidor envió
+	                window.location.href = "/menu"; // Esto debería ser /menu
+	                
+	            } else {
+	                // Mensaje de error (Usuario o contraseña incorrectos)
+	                mensajeDiv.style.color = '#e53e3e'; // Rojo
+	            }
+	        })
+	        .catch(error => {
+	            console.error('Error:', error);
+	            // Mostrar mensaje de error (incluyendo el mensaje de error del backend si existe)
+	            mensajeDiv.textContent = error.message || 'Error al conectar. Asegúrese de que el servidor está corriendo.';
+	            mensajeDiv.style.color = '#e53e3e';
+	        });
+	    });
+	</script>
+
+</body>
+</html>

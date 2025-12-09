@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Eliminar Dulce</title>
+
+<style>
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    padding: 30px;
+}
+
+h1 {
+    color: #ff5fa2;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    max-width: 900px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+input {
+    padding: 8px;
+    border-radius: 12px;
+    border: 2px solid #ffb3d9;
+    margin: 5px;
+}
+
+button {
+    background: linear-gradient(135deg, #ff9ad5, #7ddfff);
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th {
+    background-color: #ffb3d9;
+    color: white;
+}
+
+td, th {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+    background-color: #fff0f7;
+}
+
+a {
+    display: inline-block;
+    margin-top: 20px;
+    background: #ffc2e5;
+    padding: 8px 15px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #5c0034;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🗑 Eliminar Dulce</h1>
+
+<div style="text-align:center;">
+    <input type="number" id="id" placeholder="🍬 ID del dulce">
+    <button onclick="eliminarPorId()">❌ Eliminar por ID</button>
+    <br><br>
+    <input type="text" id="nombre" placeholder="🍭 Nombre del dulce">
+    <button onclick="eliminarPorNombre()">❌ Eliminar por Nombre</button>
+    <br><br>
+    <button onclick="listar()">📋 Ver tabla</button>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Nombre</th>
+    <th>Marca</th>
+    <th>Precio</th>
+    <th>Cantidad</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<a href="/menu">⬅ Regresar al menú</a>
+</div>
+
+<script>
+function eliminarPorId() {
+    const dulceId = document.getElementById("id").value;
+    if (!dulceId) {
+        alert("⚠️ Por favor ingresa un ID");
+        return;
+    }
+    fetch(`http://localhost:8080/dulces/registrodulces/eliminar/id/${dulceId}`, {
+        method: "DELETE"
+    })
+    .then(response => response.text())
+    .then(mensaje => {
+        alert(mensaje);
+        listar();
+    })
+    .catch(err => {
+        alert("❌ Ocurrió un error al eliminar: " + err);
+    });
+}
+
+function eliminarPorNombre() {
+    const nombre = document.getElementById("nombre").value.trim();
+    if (!nombre) {
+        alert("⚠️ Por favor ingresa un nombre");
+        return;
+    }
+    fetch(`http://localhost:8080/dulces/registrodulces/eliminar/nombre/${encodeURIComponent(nombre)}`, {
+        method: "DELETE"
+    })
+    .then(response => response.text())
+    .then(mensaje => {
+        alert(mensaje);
+        listar();
+    })
+    .catch(err => {
+        alert("❌ Ocurrió un error al eliminar: " + err);
+    });
+}
+
+function listar() {
+    fetch("http://localhost:8080/dulces/registrodulces/listar")
+        .then(r => r.json())
+        .then(data => {
+            const tabla = document.getElementById("tabla");
+            tabla.innerHTML = "";
+            data.forEach(d => {
+                tabla.innerHTML += `
+                <tr>
+                    <td>${d.idDulce}</td>
+                    <td>${d.nombreDulce}</td>
+                    <td>${d.marca}</td>
+                    <td>${d.precioUnitario.toFixed(2)}</td>
+                    <td>${d.cantidad}</td>
+                </tr>`;
+            });
+        });
+}
+
+// Cargar la tabla al iniciar
+listar();
+</script>
+
+</body>
+</html>

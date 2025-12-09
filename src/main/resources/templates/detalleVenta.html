@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Detalle de Ventas</title>
+<style>
+body { margin:0; font-family:"Comic Sans MS", Arial, sans-serif; background: linear-gradient(135deg,#ffe6f0,#e6f7ff);}
+.navbar { background: linear-gradient(135deg,#ff9ad5,#7ddfff); color:white; display:flex; justify-content:space-between; align-items:center; padding:15px 30px; box-shadow:0 5px 15px rgba(0,0,0,.2);}
+.navbar h2 { margin:0; font-weight:bold;}
+.logout { background:#ff4f9a; border:none; border-radius:20px; padding:8px 15px; color:white; font-weight:bold; cursor:pointer;}
+.logout:hover{ background:#e60073;}
+.container { max-width:900px; margin:40px auto; background:white; padding:30px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,.15);}
+h1 { color:#ff5fa2; text-align:center;}
+button { background:#ff5fa2; border:none; border-radius:20px; padding:6px 14px; color:white; font-weight:bold; cursor:pointer;}
+button:hover{ background:#e60073;}
+table { width:100%; margin-top:20px; border-collapse: collapse;}
+th, td { padding:10px; text-align:center; border-bottom:1px solid #ddd;}
+th { background:#ff9ad5; color:white;}
+#detalleVenta { margin-top:30px; white-space: pre-wrap; font-family:monospace; font-size:15px;}
+</style>
+</head>
+<body onload="cargarUltimaVenta()">
+
+<div class="navbar">
+<h2>📋 Detalle de Ventas</h2>
+<button class="logout" onclick="window.location.href='/menu'">⬅️ Volver al Menú</button>
+</div>
+
+<div class="container">
+<h1>Ventas Generadas</h1>
+<button onclick="cargarVentas()">Ver Ventas</button>
+
+<table id="tablaVentas">
+<thead>
+<tr>
+<th>Folio Venta</th>
+<th>Fecha</th>
+<th>Total</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<!-- Se llenará con JS -->
+</tbody>
+</table>
+
+<div id="detalleVenta" style="display:none;"></div>
+</div>
+
+<script>
+const API_BASE_URL = "http://localhost:8080";
+
+// =====================
+// 1. Mostrar última venta
+// =====================
+async function cargarUltimaVenta(){
+    try{
+        const resp = await fetch(`${API_BASE_URL}/dulces/ventas/listar`);
+        if(!resp.ok) throw new Error("Error al obtener ventas");
+
+        const ventas = await resp.json();
+        if(ventas.length === 0) return;
+
+        // Tomamos la más reciente
+        const ultima = ventas[ventas.length-1];
+        mostrarDetalle(ultima.idVenta);
+
+    }catch(e){
+        console.error(e);
+    }
+}
+
+// =====================
+// 2. Cargar todas las ventas
+// =====================
+async function cargarVentas(){
+    const tbody = document.querySelector("#tablaVentas tbody");
+    tbody.innerHTML = "<tr><td colspan='4'>Cargando...</td></tr>";
+
+    try{
+        const resp = await fetch(`${API_BASE_URL}/dulces/ventas/listar`);
+        if(!resp.ok) throw new Error("Error al cargar ventas");
+
+        const ventas = await resp.json();
+        if(ventas.length === 0){
+            tbody.innerHTML = "<tr><td colspan='4'>No hay ventas registradas.</td></tr>";
+            return;
+        }
+
+        tbody.innerHTML = "";
+        ventas.forEach(v=>{
+            const fila = document.createElement("tr");
+            fila.innerHTML = `
+                <td>${v.idVenta.toString().padStart(3,'0')}</td>
+                <td>${new Date(v.fecha).toLocaleDateString('es-MX')}</td>
+                <td>$${v.total.toFixed(2)}</td>
+                <td><button onclick="mostrarDetalle(${v.idVenta})">Ver detalle</button></td>
+            `;
+            tbody.appendChild(fila);
+        });
+
+        document.getElementById("detalleVenta").style.display = "none";
+        document.getElementById("tablaVentas").style.display = "table";
+
+    }catch(e){
+        tbody.innerHTML = `<tr><td colspan='4'>Error: ${e.message}</td></tr>`;
+    }
+}
+
+// =====================
+// 3. Mostrar detalle de venta
+// =====================
+async function mostrarDetalle(idVenta){
+    try{
+        const resp = await fetch(`${API_BASE_URL}/dulces/ventas/buscar/${idVenta}`);
+        if(!resp.ok) throw new Error("Error al obtener detalle");
+
+        const venta = await resp.json();
+
+        let texto = `Folio de Venta: ${venta.idVenta.toString().padStart(3,'0')}  Fecha Venta: ${new Date(venta.fecha).toLocaleDateString('es-MX')}\n\n`;
+        texto += "Detalle de Venta:\n";
+        texto += "id                        producto                       Cant.      Precio\n";
+        texto += "------------------------------------------------------------------\n";
+
+        venta.detalles.forEach(d=>{
+            texto += `${d.idDulce.toString().padEnd(25)} `;
+            texto += `${d.nombreDulce.padEnd(30)} `;
+            texto += `${d.cantidad.toString().padEnd(10)} `;
+            texto += `${d.precioUnitario.toFixed(2)}\n`;
+        });
+
+        texto += `\nTotal de la venta: ${venta.total.toFixed(2)}`;
+
+        const detalleDiv = document.getElementById("detalleVenta");
+        detalleDiv.style.display = "block";
+        detalleDiv.textContent = texto;
+
+        // Ocultar tabla
+        document.getElementById("tablaVentas").style.display = "none";
+
+    }catch(e){
+        alert("Error al mostrar detalle: "+e.message);
+    }
+}
+</script>
+
+</body>
+</html>

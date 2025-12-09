@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registrar Usuario</title>
+<style>
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.2);
+    width: 400px;
+    text-align: center;
+}
+
+h1 {
+    color: #ff5fa2;
+}
+
+input[type="text"], input[type="password"] {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #3e8e41;
+}
+
+.volver {
+    background-color: #ff4f9a;
+    margin-top: 15px;
+}
+
+.volver:hover {
+    background-color: #e60073;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>➕ Registrar Usuario</h1>
+
+<form id="registroForm">
+    <input type="text" id="nombre" placeholder="Nombre de usuario" required><br>
+    <input type="password" id="contrasena" placeholder="Contraseña" required><br>
+    <button type="submit">Registrar</button>
+</form>
+
+<button class="volver" onclick="location.href='/menu'">⬅️ Volver al Menú</button>
+</div>
+
+<script>
+document.getElementById("registroForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const data = {
+        nombre: document.getElementById("nombre").value,
+        contrasena: document.getElementById("contrasena").value
+    };
+
+    fetch('/dulces/usuarios/registrar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => {
+        if(res.ok) return res.json();
+        else throw new Error("Error al registrar usuario");
+    })
+    .then(response => {
+        alert("✅ Usuario registrado correctamente: " + response.nombre);
+        location.href = "/menu";
+    })
+    .catch(error => {
+        console.error(error);
+        alert("❌ Error al registrar usuario. Verifica que el nombre no exista.");
+    });
+});
+</script>
+
+</body>
+</html>

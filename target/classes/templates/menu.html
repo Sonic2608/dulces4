@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú Dulcería</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+}
+
+/* ===== BARRA SUPERIOR ===== */
+.navbar {
+    background: linear-gradient(135deg, #ff9ad5, #7ddfff);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+
+.navbar h2 {
+    margin: 0;
+    font-weight: bold;
+}
+
+.logout {
+    background: #ff4f9a;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 15px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.logout:hover {
+    background: #e60073;
+}
+
+/* ===== CONTENIDO ===== */
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+h1 {
+    color: #ff5fa2;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+.card h3 {
+    color: #ff5fa2;
+}
+
+.card p {
+    color: #555;
+}
+
+/* ===== BOTÓN FLOTANTE ===== */
+.fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 70px;
+    height: 70px;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,.3);
+    transition: 0.3s;
+}
+
+.fab:hover {
+    background-color: #3e8e41;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<div class="navbar">
+    <h2>🍬 Dulcería Sweet</h2>
+    <button class="logout" onclick="cerrarSesion()">🚪 Cerrar sesión</button>
+</div>
+
+<!-- ===== CONTENIDO ===== -->
+<div class="container">
+<h1>🎉 Menú Principal</h1>
+
+<div class="menu-grid">
+    <div class="card" onclick="location.href='/alta'">
+        <h3>🍭 Alta de Dulces</h3>
+        <p>Registrar nuevos productos</p>
+    </div>
+
+    <div class="card" onclick="location.href='/modificar'">
+        <h3>✏️ Modificar Dulces</h3>
+        <p>Editar precio y cantidad</p>
+    </div>
+
+    <div class="card" onclick="location.href='/buscar'">
+        <h3>🔍 Buscar Dulces</h3>
+        <p>Buscar por ID o nombre</p>
+    </div>
+
+    <div class="card" onclick="location.href='/eliminar'">
+        <h3>🗑 Eliminar Dulces</h3>
+        <p>Eliminar productos</p>
+    </div>
+
+    <div class="card" onclick="location.href='/venta'">
+        <h3>🧾 Generar Venta</h3>
+        <p>Registrar ventas</p>
+    </div>
+	
+	<div class="card" onclick="location.href='/dulces/registrodulces/inventario'">
+	    <h3>📊 Consulta Inventario</h3>
+	    <p>Ver existencia de productos</p>
+	</div>
+</div>
+</div>
+
+<!-- ===== BOTÓN FLOTANTE PARA REGISTRAR USUARIOS ===== -->
+<button class="fab" title="Registrar Usuario" onclick="location.href='/usuarios'">👤</button>
+
+<script>
+function cerrarSesion() {
+    alert("👋 Sesión cerrada correctamente");
+    window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>
